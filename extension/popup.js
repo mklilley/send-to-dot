@@ -5,8 +5,13 @@ const dotInput = document.getElementById('dot-url');
 const sampleButton = document.getElementById('sample');
 const status = document.getElementById('status');
 
-const saved = await chrome.storage.local.get('dotUrl');
-dotInput.value = getDotUrl(saved.dotUrl);
+const { dotUrl } = await chrome.storage.local.get('dotUrl');
+try {
+  dotInput.value = getDotUrl(dotUrl);
+} catch {
+  dotInput.value = typeof dotUrl === 'string' ? dotUrl : '';
+  showStatus('Open your Dot conversation in ChatGPT, paste its address here, and click Save.');
+}
 
 document.getElementById('settings').addEventListener('submit', async (event) => {
   event.preventDefault();

@@ -193,8 +193,13 @@
     if (busy) return;
     busy = true;
     button.disabled = true;
-    showStatus('Preparing your Dot draft…');
     try {
+      const setup = await chrome.runtime.sendMessage({ type: 'check-dot-url' });
+      if (!setup?.ok) {
+        showStatus(setup?.error || 'Could not check your Dot conversation URL. Try again.');
+        return;
+      }
+      showStatus('Preparing your Dot draft…');
       const file = await fetchOriginal(url).catch((error) => {
         if (!fallback) throw error;
         return null;
@@ -208,8 +213,7 @@
         file: await sendToDotFiles.encode(file),
         closeOriginal
       });
-      if (!reply?.ok) throw new Error(reply?.error || 'The Dot draft could not be prepared.');
-      showStatus(reply.status);
+      showStatus(reply?.ok ? reply.status : reply?.error || 'The Dot draft could not be prepared.');
     } catch (error) {
       const download = originalPage ? 'Download original' : 'Download message';
       showStatus(`${error.message} Use ${download} in Gmail, then attach the .eml in your Dot conversation.`);

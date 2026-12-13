@@ -17,6 +17,10 @@ async function handleMessage(message, sender) {
   const fromGmail = mailbox !== null && sender.frameId === 0;
   const fromPopup = sender.url === chrome.runtime.getURL('popup.html');
 
+  if (message.type === 'check-dot-url' && fromGmail) {
+    await getSavedDotUrl();
+    return {};
+  }
   if (message.type === 'prepare-draft' && (fromPopup || fromGmail)) {
     const result = await prepareDraft(message.file, sender.tab?.windowId);
     if (fromGmail && message.closeOriginal && result.focused && result.filesHandedOff) {
@@ -98,12 +102,20 @@ function isDestination(candidate, destination) {
   }
 }
 
+async function getSavedDotUrl() {
+  const { dotUrl } = await chrome.storage.local.get('dotUrl');
+  try {
+    return getDotUrl(dotUrl);
+  } catch {
+    throw new Error('Set your Dot conversation URL first. Open Send to Dot from the browser toolbar or Extensions menu, paste the address of your open Dot conversation, and click Save.');
+  }
+}
+
 async function prepareDraft(original, sourceWindowId) {
   if (preparingDraft) throw new Error('A draft is already being prepared.');
   preparingDraft = true;
   try {
-    const { dotUrl } = await chrome.storage.local.get('dotUrl');
-    const destination = getDotUrl(dotUrl);
+    const destination = await getSavedDotUrl();
     const email = await prepareEmail(sendToDotFiles.decode(original));
     const { tab, documentToken } = await findDotComposer(destination, sourceWindowId);
     const result = await chrome.tabs.sendMessage(tab.id, {

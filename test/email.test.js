@@ -48,20 +48,22 @@ test('rejects an HTML sign-in page instead of attaching it as an EML', async () 
   await assert.rejects(() => prepareEmail(fake), /does not look like an original email/);
 });
 
-test('limits the destination to a ChatGPT Dot or a specific conversation', () => {
-  assert.equal(getDotUrl(), 'https://chatgpt.com/dots');
-  assert.equal(getDotUrl('https://chatgpt.com/dots/'), 'https://chatgpt.com/dots');
+test('requires the address of a ChatGPT Dot or conversation', () => {
   assert.equal(
     getDotUrl('https://chatgpt.com/dots/test-dot~test-thread'),
     'https://chatgpt.com/dots/test-dot~test-thread'
   );
   assert.equal(getDotUrl('https://chatgpt.com/c/dot-conversation'), 'https://chatgpt.com/c/dot-conversation');
   for (const url of [
+    undefined,
+    '',
+    'https://chatgpt.com/dots',
+    'https://chatgpt.com/dots/?ref=bookmark#top',
     'https://chatgpt.com.example/dots',
     'https://example.com@chatgpt.com/dots',
     'https://chatgpt.com/',
     'http://chatgpt.com/dots'
   ]) {
-    assert.throws(() => getDotUrl(url), /Enter a Dot or conversation link/);
+    assert.throws(() => getDotUrl(url), /Enter the full address of an open Dot or ChatGPT conversation/);
   }
 });

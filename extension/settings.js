@@ -1,18 +1,12 @@
-export const DEFAULT_DOT_URL = 'https://chatgpt.com/dots';
-
-export function getDotUrl(value = DEFAULT_DOT_URL) {
-  const url = URL.parse(value);
-  const error = 'Enter a Dot or conversation link from https://chatgpt.com.';
+export function getDotUrl(value) {
+  const url = typeof value === 'string' ? URL.parse(value.trim()) : null;
+  const error = 'Enter the full address of an open Dot or ChatGPT conversation.';
   if (!url || url.origin !== 'https://chatgpt.com' || url.username || url.password) {
     throw new Error(error);
   }
 
   url.pathname = url.pathname.replace(/\/+$/, '');
-  if (
-    url.pathname !== '/dots' &&
-    !url.pathname.startsWith('/dots/') &&
-    !/^\/c\/[\w-]+$/.test(url.pathname)
-  ) {
+  if (!url.pathname.startsWith('/dots/') && !/^\/c\/[\w-]+$/.test(url.pathname)) {
     throw new Error(error);
   }
   return url.href;
