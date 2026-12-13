@@ -1,0 +1,45 @@
+From: Example Harbour Hotel <reservations@example.com>
+To: Test Guest <guest@example.com>
+Date: Sun, 13 Dec 2026 10:00:00 +0000
+Subject: Example Harbour Hotel booking confirmation
+Message-ID: <hotel-fixture-20261213@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="booking-message"
+
+--booking-message
+Content-Type: multipart/related; boundary="booking-content"
+
+--booking-content
+Content-Type: text/html; charset=UTF-8
+
+<!doctype html>
+<html lang="en">
+<body>
+  <h1>Example Harbour Hotel</h1>
+  <p>Thank you for booking. Your reservation reference is DEMO-4821.</p>
+  <table>
+    <thead>
+      <tr><th>Stay</th><th>Check-in</th><th>Check-out</th><th>Room</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>22 January 2027</td><td>23 January 2027</td><td>Harbour Twin</td><td>GBP 145.00</td></tr>
+      <tr><td>2</td><td>23 January 2027</td><td>25 January 2027</td><td>Courtyard King</td><td>GBP 260.00</td></tr>
+    </tbody>
+  </table>
+  <img src="cid:hotel-mark@example.com" width="1" height="1" alt="">
+</body>
+</html>
+--booking-content
+Content-Type: image/png; name="hotel-mark.png"
+Content-Disposition: inline; filename="hotel-mark.png"
+Content-ID: <hotel-mark@example.com>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==
+--booking-content--
+--booking-message
+Content-Type: text/plain; charset=UTF-8; name="Arrival instructions.txt"
+Content-Disposition: attachment; filename="Arrival instructions.txt"
+
+Check-in opens at 3 pm. Bring the reservation reference DEMO-4821.
+--booking-message--

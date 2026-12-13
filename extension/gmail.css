@@ -1,0 +1,57 @@
+.send-to-dot-menu-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.send-to-dot-menu-item:hover,
+.send-to-dot-menu-item:focus-visible {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.send-to-dot-menu-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.send-to-dot-menu-icon {
+  position: relative;
+  flex: 0 0 18px;
+  height: 18px;
+}
+
+.send-to-dot-menu-icon::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 6.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2081be;
+  box-shadow: -2px 1px #2ba8df, -4px 3px #37b6e9;
+}
+
+.send-to-dot-menu-icon::after {
+  content: "";
+  position: absolute;
+  inset: 3px 1.5px 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 31% 36%, #e5f9ff 0.4px, transparent 0.65px),
+    radial-gradient(circle at 58% 36%, #e5f9ff 0.4px, transparent 0.65px),
+    radial-gradient(circle at 35% 42%, #15313b 1.3px, transparent 1.55px),
+    radial-gradient(circle at 62% 42%, #15313b 1.3px, transparent 1.55px),
+    radial-gradient(circle at 31% 22%, #4bd2fe, #06a4eb 55%, #0574be 100%);
+}

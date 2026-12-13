@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Send to Dot",
+  "description": "Prepare a Dot draft from a Gmail message and its attachments.",
+  "version": "0.1.8",
+  "minimum_chrome_version": "126",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://chatgpt.com/*"
+  ],
+  "action": {
+    "default_title": "Send to Dot",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/mail/*"],
+      "css": ["gmail.css"],
+      "js": ["file-transfer.js", "gmail.js"]
+    }
+  ]
+}

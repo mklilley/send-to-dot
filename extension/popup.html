@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Send to Dot</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <h1>Send to Dot</h1>
+    <form id="settings">
+      <label for="dot-url">Dot conversation URL</label>
+      <div class="settings-row">
+        <input id="dot-url" type="url" required spellcheck="false">
+        <button type="submit">Save</button>
+      </div>
+    </form>
+    <button id="sample" class="primary" type="button">Try a sample hotel booking</button>
+    <p class="note">Files can upload as soon as they’re attached. You send the message yourself.</p>
+    <p id="status" role="status" hidden></p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

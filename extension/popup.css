@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light dark;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+body {
+  box-sizing: border-box;
+  display: grid;
+  gap: 14px;
+  width: 340px;
+  margin: 0;
+  padding: 18px;
+  background: Canvas;
+  color: CanvasText;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+form {
+  display: grid;
+  gap: 6px;
+}
+
+label {
+  font-weight: 600;
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+input, button {
+  box-sizing: border-box;
+  max-width: 100%;
+  font: inherit;
+}
+
+input[type="url"], button {
+  min-height: 34px;
+  border: 1px solid GrayText;
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+}
+
+.primary {
+  border-color: transparent;
+  background: #245de0;
+  color: #fff;
+  font-weight: 600;
+}
+
+.note, #status {
+  margin: 0;
+}
+
+.note {
+  font-size: 12px;
+}
+
+#status {
+  padding: 8px;
+  border: 1px solid GrayText;
+  border-radius: 6px;
+}

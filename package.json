@@ -1,0 +1,14 @@
+{
+  "name": "gmail-to-dot",
+  "version": "0.1.8",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "node scripts/package.mjs",
+    "test": "npm run build && node --test"
+  },
+  "dependencies": {
+    "postal-mime": "4.2.1"
+  }
+}
