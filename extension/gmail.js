@@ -1,25 +1,34 @@
 (() => {
   const currentPage = new URL(location.href);
   const originalPage = currentPage.searchParams.get('view') === 'om';
-  let messageIds = [];
+  let messageSelection;
   let busy = false;
 
   if (!originalPage) {
-    document.addEventListener('click', (event) => {
+    const selectMessage = (event) => {
+      if (!event.isTrusted) return;
       const button = event.target instanceof Element
         ? event.target.closest('button, [role="button"]')
         : null;
       if (!button) return;
-      const label = button?.getAttribute('aria-label') || button?.getAttribute('data-tooltip');
+      const label = button.getAttribute('aria-label') || button.getAttribute('data-tooltip');
       if (
         !['More', 'More message options', 'More options'].includes(label) &&
         !button.matches('button.Wsq5Cf')
       ) return;
 
       const message = button.closest('[data-message-id], [data-legacy-message-id]');
-      messageIds = [message?.dataset.messageId, message?.dataset.legacyMessageId]
-        .filter(Boolean)
-        .map((id) => id.replace(/^#/, ''));
+      const legacyId = message?.dataset.legacyMessageId?.replace(/^#/, '');
+      messageSelection = {
+        button,
+        page: location.href,
+        legacyId,
+        messageIds: [message?.dataset.messageId?.replace(/^#/, ''), legacyId].filter(Boolean)
+      };
+    };
+    document.addEventListener('click', selectMessage, true);
+    document.addEventListener('keydown', (event) => {
+      if (['Enter', ' ', 'ArrowDown'].includes(event.key)) selectMessage(event);
     }, true);
   }
 
@@ -69,27 +78,16 @@
       } else {
         download.after(button);
       }
-      button.addEventListener('click', async (event) => {
+      button.addEventListener('click', (event) => {
         if (!event.isTrusted) return;
         event.stopPropagation();
-        try {
-          const directDownload = getGmailLink(download);
-          if (directDownload) {
-            await transferOriginal(directDownload, button);
-            return;
-          }
-
-          const reply = await chrome.runtime.sendMessage({
-            type: 'expect-gmail-original',
-            originalUrl: getGmailLink(original),
-            messageIds
-          });
-          if (!reply?.ok) throw new Error(reply?.error);
-          original.click();
-          showStatus('Opening Gmail’s original email. If it stays open, use Send to Dot beside Download Original.');
-        } catch (error) {
-          showStatus(error.message || 'Open Show original from this message and try again.');
-        }
+        const page = location.href;
+        const selection = messageSelection;
+        const selectedMessage = selection?.page === page && selection.button.isConnected ? selection : undefined;
+        const directDownload = getGmailLink(download) || getMessageDownload(selectedMessage?.legacyId);
+        void transferOriginal(directDownload, button, {
+          fallback: () => openOriginal(original, selectedMessage?.messageIds || [], selection, page)
+        });
       });
     }
   }
@@ -130,6 +128,40 @@
     return url.href;
   }
 
+  function getMessageDownload(legacyId) {
+    const { origin, pathname } = location;
+    if (!/^[a-f0-9]{12,20}$/i.test(legacyId || '') || !/^\/mail\/(?:u\/[^/]+\/?)?$/.test(pathname)) return null;
+
+    const mailbox = pathname === '/mail/' ? pathname : pathname.replace(/\/$/, '');
+    const url = new URL(mailbox, origin);
+    // Gmail's whole-message download uses the selected message's legacy ID.
+    url.search = new URLSearchParams({ view: 'att', th: legacyId, attid: '0', disp: 'comp', safe: '1', zw: '' });
+    return url.href;
+  }
+
+  async function openOriginal(original, messageIds, selection, page) {
+    const canOpen = () => location.href === page && messageSelection === selection &&
+      original.isConnected && visible(original) && navigator.userActivation.isActive;
+    const manual = 'Open Show original on this message, then choose Send to Dot beside Download original.';
+
+    if (!canOpen()) {
+      showStatus(manual);
+      return;
+    }
+    const reply = await chrome.runtime.sendMessage({
+      type: 'expect-gmail-original',
+      originalUrl: getGmailLink(original),
+      messageIds
+    });
+    if (!reply?.ok) throw new Error(reply?.error || manual);
+    if (!canOpen()) {
+      showStatus(manual);
+      return;
+    }
+    original.click();
+    showStatus('Opening Gmail’s original email. If it stays open, use Send to Dot beside Download original.');
+  }
+
   function makeButton() {
     const button = document.createElement('button');
     button.dataset.sendToDot = '';
@@ -138,25 +170,39 @@
     return button;
   }
 
-  async function transferOriginal(url, button, { closeOriginal = false } = {}) {
+  async function fetchOriginal(url) {
+    if (!url) throw new Error('Gmail did not provide a direct download for this message.');
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      redirect: 'follow',
+      signal: AbortSignal.timeout(12000)
+    });
+    const downloadOrigin = URL.parse(response.url)?.origin;
+    if (downloadOrigin !== location.origin && downloadOrigin !== 'https://mail-attachment.googleusercontent.com') {
+      throw new Error('Gmail redirected the download to an unexpected host.');
+    }
+    if (!response.ok || response.headers.get('content-type')?.startsWith('text/html')) {
+      throw new Error('Gmail did not return an .eml file.');
+    }
+    const contents = await response.blob();
+    if (!contents.size) throw new Error('Gmail returned an empty .eml file.');
+    return new File([contents], 'gmail-message', { type: 'message/rfc822' });
+  }
+
+  async function transferOriginal(url, button, { closeOriginal = false, fallback } = {}) {
     if (busy) return;
     busy = true;
     button.disabled = true;
     showStatus('Preparing your Dot draft…');
     try {
-      const response = await fetch(url, {
-        credentials: 'same-origin',
-        redirect: 'follow',
-        signal: AbortSignal.timeout(12000)
+      const file = await fetchOriginal(url).catch((error) => {
+        if (!fallback) throw error;
+        return null;
       });
-      const downloadOrigin = URL.parse(response.url)?.origin;
-      if (downloadOrigin !== location.origin && downloadOrigin !== 'https://mail-attachment.googleusercontent.com') {
-        throw new Error('Gmail redirected the download to an unexpected host.');
+      if (!file) {
+        await fallback();
+        return;
       }
-      if (!response.ok || response.headers.get('content-type')?.startsWith('text/html')) {
-        throw new Error('Gmail did not return an .eml file.');
-      }
-      const file = new File([await response.blob()], 'gmail-message', { type: 'message/rfc822' });
       const reply = await chrome.runtime.sendMessage({
         type: 'prepare-draft',
         file: await sendToDotFiles.encode(file),
