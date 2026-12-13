@@ -4,7 +4,7 @@ Send one Gmail message to an editable ChatGPT Dot draft. The draft starts with `
 
 ## Install from GitHub
 
-1. Open the [latest GitHub release](https://github.com/mklilley/gmail-to-dot/releases/latest). Under **Assets**, download `send-to-dot-<version>.zip` and extract it.
+1. Open the [latest GitHub release](https://github.com/mklilley/send-to-dot/releases/latest). Under **Assets**, download `send-to-dot-<version>.zip` and extract it.
 2. Open `chrome://extensions` or `brave://extensions`, enable **Developer mode**, and choose **Load unpacked**.
 3. Select the extracted `send-to-dot-<version>` folder containing `manifest.json`. Refresh any Gmail tabs that were already open.
 
@@ -27,7 +27,9 @@ To check that the Dot reads the table, ask it to list each stay's dates, room, a
 
 ## Use it from Gmail
 
-Open the three-dot menu on the individual message and choose **Send to Dot**. The prototype looks for the English Gmail menu labels and uses Gmail's original message download. After the draft opens with its attachments, Send to Dot closes the temporary **Original Message** tab it used. If the page stays open with a **Send to Dot** button next to **Download Original**, you can retry from there.
+Open the three-dot menu on the individual message and choose **Send to Dot**. The extension retrieves Gmail’s original `.eml` in the background and opens your editable Dot draft with its attachments. The extension looks for the English Gmail menu labels.
+
+If the direct download fails, the extension can open Gmail’s **Original Message** tab and close it once the draft is ready. If needed, open **Show original** on the message and choose **Send to Dot** beside **Download original**.
 
 To attach a saved email directly, use Gmail’s **Download message** command and add the resulting `.eml` with the attachment button in your Dot conversation.
 
